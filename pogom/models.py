@@ -892,7 +892,7 @@ class ScannedLocation(BaseModel):
     @classmethod
     def link_spawn_points(cls, scans, initial, spawn_points, distance,
                           scan_spawn_point, force=False):
-        for cell, scan in scans.iteritems():
+        for cell, scan in scans.items():
             if initial[cell]['done'] and not force:
                 continue
 

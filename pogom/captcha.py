@@ -229,7 +229,7 @@ def handle_captcha(args, status, api, account, account_failures,
                                   'time': args.manual_captcha_timeout}
                     whq.put(('captcha', wh_message))
                 return False
-    except KeyError, e:
+    except KeyError as e:
         log.error('Unable to check captcha: {}'.format(e))
 
     return None

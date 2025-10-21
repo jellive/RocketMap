@@ -697,11 +697,11 @@ class SpeedScan(HexSearch):
         cell_to_linked_spawn_points = (
             ScannedLocation.get_cell_to_linked_spawn_points(self.scans.keys()))
         sp_by_id = {}
-        for sps in cell_to_linked_spawn_points.itervalues():
+        for sps in cell_to_linked_spawn_points.values():
             for sp in sps:
                 sp_by_id[sp['id']] = sp
 
-        for cell, scan in self.scans.iteritems():
+        for cell, scan in self.scans.items():
             queue += ScannedLocation.get_times(scan, now_date,
                                                scanned_locations)
             queue += SpawnPoint.get_times(cell, scan, now_date,

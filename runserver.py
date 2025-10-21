@@ -16,7 +16,8 @@ from threading import Thread, Event
 from queue import Queue
 from cachetools import LFUCache
 from flask_cors import CORS
-from flask_cache_bust import init_cache_busting
+# flask_cache_bust removed for Python 3.11 compatibility
+# from flask_cache_bust import init_cache_busting
 
 from pogom import config
 from pogom.app import Pogom
@@ -329,7 +330,7 @@ def main():
         CORS(app)
 
     # No more stale JS.
-    init_cache_busting(app)
+    # init_cache_busting(app)  # Removed for Python 3.11 compatibility
 
     app.set_search_control(pause_bit)
     app.set_heartbeat_control(heartbeat)

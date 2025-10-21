@@ -77,7 +77,7 @@ def switch_status_printer(display_type, current_page, mainlog,
                 display_type[0] = 'logs'
                 # If logs are going slowly, sometimes it's hard to tell you
                 # switched.  Make it clear.
-                print 'Showing logs...'
+                print('Showing logs...')
             elif display_type[0] == 'logs':
                 # Enable display, disable on screen logging (except for
                 # critical messages).
@@ -274,7 +274,7 @@ def status_printer(threadStatus, search_items_queue_array, db_updates_queue,
         # Clear the screen.
         os.system('cls' if os.name == 'nt' else 'clear')
         # Print status.
-        print '\n'.join(status_text)
+        print('\n'.join(status_text))
 
 
 # The account recycler monitors failed accounts and places them back in the
@@ -620,7 +620,7 @@ def update_total_stats(threadStatus, last_account_status):
     # Calculate totals.
     usercount = 0
     current_accounts = Set()
-    for tstatus in threadStatus.itervalues():
+    for tstatus in threadStatus.values():
         if tstatus.get('type', '') == 'Worker':
             usercount += 1
             username = tstatus.get('username', '')

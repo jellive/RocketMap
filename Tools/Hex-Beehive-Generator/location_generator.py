@@ -1,8 +1,38 @@
 import math
 import argparse
-import LatLon
 import itertools
 import os
+
+# LatLon replacement for Python 3.11 compatibility
+class LatLon:
+    """Simple LatLon implementation to replace deprecated LatLon package"""
+    def __init__(self, lat, lon):
+        self.lat = lat if isinstance(lat, (int, float)) else lat.degree
+        self.lon = lon if isinstance(lon, (int, float)) else lon.degree
+
+    def offset(self, bearing, distance_km):
+        """Calculate new position given bearing and distance in km"""
+        R = 6378.137  # Earth radius in km
+        lat1 = math.radians(self.lat)
+        lon1 = math.radians(self.lon)
+        brng = math.radians(bearing)
+
+        lat2 = math.asin(math.sin(lat1) * math.cos(distance_km / R) +
+                        math.cos(lat1) * math.sin(distance_km / R) * math.cos(brng))
+        lon2 = lon1 + math.atan2(math.sin(brng) * math.sin(distance_km / R) * math.cos(lat1),
+                                math.cos(distance_km / R) - math.sin(lat1) * math.sin(lat2))
+
+        return LatLon(math.degrees(lat2), math.degrees(lon2))
+
+class Latitude:
+    """Simple Latitude class"""
+    def __init__(self, degree):
+        self.degree = degree
+
+class Longitude:
+    """Simple Longitude class"""
+    def __init__(self, degree):
+        self.degree = degree
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-lat", "--lat", help="latitude", type=float, required=True)
@@ -57,13 +87,13 @@ else:
     accounts = [""]
 
 print("Generating beehive script to {}".format(args.output))
-output_fh = file(args.output, "wb")
+output_fh = open(args.output, "w")
 os.chmod(args.output, 0o755)
 output_fh.write(preamble + "\n")
 output_fh.write(server_template.format(lat=args.lat, lon=args.lon))
 
 print("Generating raw coordinates to {}".format(args.output_raw))
-coords_fh = file(args.output_raw, 'wb')
+coords_fh = open(args.output_raw, 'w')
 
 w_worker = (2 * steps - 1) * r_hex #convert the step limit of the worker into the r radius of the hexagon in meters?
 d = 2.0 * w_worker / 1000.0 #convert that into a diameter and convert to gps scale
@@ -75,8 +105,8 @@ mod = math.degrees(math.atan(1.732 / (6 * (steps - 1) + 3)))
 
 total_workers = (((rings * (rings - 1)) *3) + 1) # this mathamtically calculates the total number of workers
 
-locations = [LatLon.LatLon(LatLon.Latitude(0), LatLon.Longitude(0))] * total_workers #this initialises the list
-locations[0] = LatLon.LatLon(LatLon.Latitude(args.lat), LatLon.Longitude(args.lon)) #set the latlon for worker 0 from cli args
+locations = [LatLon(Latitude(0), Longitude(0))] * total_workers #this initialises the list
+locations[0] = LatLon(Latitude(args.lat), Longitude(args.lon)) #set the latlon for worker 0 from cli args
 
 
 turns = 0               # number of turns made in this ring (0 to 6)
@@ -123,17 +153,17 @@ for i in range(1, total_workers):
 #if threading is desired (-t flag) cycle through all accounts and merge them into an array (do this anyway because otherwise we need an if statement below)
 
 #make a list of exactly the right number of accounts
-accountsNeeded = [(j) for i,j in itertools.izip(range(0,int(args.thread)*total_workers),itertools.cycle(accounts))]
+accountsNeeded = [(j) for i,j in zip(range(0,int(args.thread)*total_workers),itertools.cycle(accounts))]
 #group those accounts, concatenate the details into a single string per worker
 accountStack=[""]*total_workers
-for i in range(0,total_workers):    
+for i in range(0,total_workers):
     for j in range(0,int(args.thread)):
         accountStack[i] = accountStack[i] + accountsNeeded[i*int(args.thread)+j]
 
 # if accounts list was provided, match each location with an account
 # reusing accounts if required
 
-location_and_auth = [(i, j) for i, j in itertools.izip(locations, accountStack)]
+location_and_auth = [(i, j) for i, j in zip(locations, accountStack)]
 
 for i, (location, auth) in enumerate(location_and_auth):
     threadname = "Movable{}".format(i)

@@ -736,7 +736,7 @@ def get_pokemon_id(pokemon_name):
             get_pokemon_data(1)
 
         get_pokemon_id.ids = {}
-        for pokemon_id, data in get_pokemon_data.pokemon.iteritems():
+        for pokemon_id, data in get_pokemon_data.pokemon.items():
             get_pokemon_id.ids[data['name']] = int(pokemon_id)
 
     return get_pokemon_id.ids.get(pokemon_name, -1)
